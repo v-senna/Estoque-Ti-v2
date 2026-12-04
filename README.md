@@ -11,7 +11,7 @@ Aplicação de demonstração da próxima versão do sistema de gestão de equip
 - Cadastro demonstrativo em memória.
 - Histórico de movimentações com observações.
 - Telas iniciais de relatórios, usuários e configurações.
-- Prévia visual de identificação QR Code.
+- QR Codes demonstrativos escaneáveis por equipamento.\n- Módulo Leitor QR com acesso à câmera e seleção de câmeras disponíveis.
 
 ## Tecnologias
 - React 18 + Vite
@@ -29,6 +29,6 @@ npm run dev
 - Publish directory: `dist`
 
 ## Aviso importante
-Esta versão utiliza dados fictícios em memória. Não há conexão com Supabase, não autentica usuários e não grava estoque real. O QR Code exibido é apenas uma representação visual, não é ainda um código escaneável persistente.
+Esta versão utiliza dados fictícios em memória. Não há conexão com Supabase, não autentica usuários e não grava estoque real. O leitor acessa a câmera real após autorização do usuário. Os QR Codes demonstrativos identificam itens fictícios pelo código interno; ainda não são URLs persistentes nem consultam o banco.
 
 A integração será feita posteriormente com o projeto Supabase exclusivo da V2. **Nunca configurar este projeto com credenciais do Supabase de produção.**
