@@ -10,12 +10,12 @@ import {
 } from 'lucide-react'
 
 const initialItems = [
-  { id: 1, code: 'TI-001', name: 'Notebook Dell Latitude 5440', category: 'Computadores', plant: 'Matriz', qty: 18, min: 5, status: 'Ativo', image: 'laptop' },
-  { id: 2, code: 'TI-002', name: 'Monitor Dell 24” P2422H', category: 'Monitores', plant: 'Matriz', qty: 26, min: 8, status: 'Ativo', image: 'monitor' },
-  { id: 3, code: 'TI-003', name: 'Teclado USB ABNT2', category: 'Periféricos', plant: 'Serra Azul', qty: 4, min: 10, status: 'Ativo', image: 'keyboard' },
-  { id: 4, code: 'TI-004', name: 'Mouse óptico USB', category: 'Periféricos', plant: 'Piso Forte', qty: 32, min: 10, status: 'Ativo', image: 'mouse' },
-  { id: 5, code: 'TI-005', name: 'Headset USB', category: 'Áudio', plant: 'Matriz', qty: 0, min: 4, status: 'Inativo', image: 'headphones' },
-  { id: 6, code: 'TI-006', name: 'Impressora térmica Zebra', category: 'Impressoras', plant: 'SC2', qty: 3, min: 2, status: 'Ativo', image: 'printer' },
+  { id: 1, qrCodeId: '11111111-1111-4111-8111-111111111001', code: 'TI-001', name: 'Notebook Dell Latitude 5440', category: 'Computadores', plant: 'Matriz', qty: 18, min: 5, status: 'Ativo', image: 'laptop' },
+  { id: 2, qrCodeId: '22222222-2222-4222-8222-222222222002', code: 'TI-002', name: 'Monitor Dell 24” P2422H', category: 'Monitores', plant: 'Matriz', qty: 26, min: 8, status: 'Ativo', image: 'monitor' },
+  { id: 3, qrCodeId: '33333333-3333-4333-8333-333333333003', code: 'TI-003', name: 'Teclado USB ABNT2', category: 'Periféricos', plant: 'Serra Azul', qty: 4, min: 10, status: 'Ativo', image: 'keyboard' },
+  { id: 4, qrCodeId: '44444444-4444-4444-8444-444444444004', code: 'TI-004', name: 'Mouse óptico USB', category: 'Periféricos', plant: 'Piso Forte', qty: 32, min: 10, status: 'Ativo', image: 'mouse' },
+  { id: 5, qrCodeId: '55555555-5555-4555-8555-555555555005', code: 'TI-005', name: 'Headset USB', category: 'Áudio', plant: 'Matriz', qty: 0, min: 4, status: 'Inativo', image: 'headphones' },
+  { id: 6, qrCodeId: '66666666-6666-4666-8666-666666666006', code: 'TI-006', name: 'Impressora térmica Zebra', category: 'Impressoras', plant: 'SC2', qty: 3, min: 2, status: 'Ativo', image: 'printer' },
 ]
 const movements = [
   { id: 'MOV-1048', item: 'Notebook Dell Latitude 5440', type: 'Entrada', qty: 5, user: 'ti.vinicius', plant: 'Matriz', date: '04/12/2026', note: 'Reposição de estoque' },
@@ -48,10 +48,10 @@ function App() {
   const [newCode,setNewCode] = useState('')
   const filtered = useMemo(()=>items.filter(i=>(plant==='Todas as plantas'||i.plant===plant)&&(`${i.name} ${i.code} ${i.category}`.toLowerCase().includes(query.toLowerCase()))),[items,plant,query])
   const low = items.filter(i=>i.qty<=i.min && i.status==='Ativo').length
-  const addItem = (e)=>{e.preventDefault(); if(!newName.trim()||!newCode.trim())return;setItems(v=>[{id:Date.now(),code:newCode,name:newName,category:'Não categorizado',plant:'Matriz',qty:0,min:1,status:'Ativo',image:'laptop'},...v]);setNewName('');setNewCode('');setShowNew(false);setPage('Equipamentos')}
+  const addItem = (e)=>{e.preventDefault(); if(!newName.trim()||!newCode.trim())return;setItems(v=>[{id:Date.now(),qrCodeId:crypto.randomUUID(),code:newCode,name:newName,category:'Não categorizado',plant:'Matriz',qty:0,min:1,status:'Ativo',image:'laptop'},...v]);setNewName('');setNewCode('');setShowNew(false);setPage('Equipamentos')}
   const handleScan = (raw) => {
     setScanResult(raw)
-    const match = items.find(item => raw.includes(item.code))
+    const match = items.find(item => raw === `ESTOQUE-TI-DEMO:${item.qrCodeId}`)
     setScannerOpen(false)
     if (match) setSelected(match)
     else window.alert('QR Code lido, mas não corresponde a um equipamento desta demonstração: ' + raw)
@@ -84,7 +84,7 @@ function App() {
       <footer>© 2026 Cerâmica Carmelo Fior · Estoque TI V2.0 <span>Ambiente de laboratório</span></footer>
     </main>
     {showNew&&<div className="modal-bg" onClick={()=>setShowNew(false)}><form className="modal" onSubmit={addItem} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><h2>Novo equipamento</h2><p>Cadastro demonstrativo — sem gravação no banco</p></div><button type="button" className="icon-btn" onClick={()=>setShowNew(false)}><X/></button></div><label>Nome do equipamento<input required value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Ex.: Notebook Dell Latitude"/></label><label>Código interno<input required value={newCode} onChange={e=>setNewCode(e.target.value)} placeholder="Ex.: TI-007"/></label><div className="modal-actions"><button type="button" className="subtle-btn" onClick={()=>setShowNew(false)}>Cancelar</button><button className="primary-btn">Adicionar demonstração</button></div></form></div>}
-    {selected&&<div className="modal-bg" onClick={()=>setSelected(null)}><div className="qr-modal" onClick={e=>e.stopPropagation()}><button className="modal-x" onClick={()=>setSelected(null)}><X/></button><div className="qr-art"><QRCodeSVG value={"ESTOQUE-TI-DEMO:" + selected.code} size={124} level="H" includeMargin /></div><span className="eyebrow">IDENTIFICAÇÃO DO EQUIPAMENTO</span><h2>{selected.name}</h2><p>{selected.code} · {selected.plant}</p><div className="qr-info"><b>QR Code de teste escaneável</b><small>Este código identifica {selected.code} neste protótipo. Na integração, será substituído por uma URL persistente do banco V2.</small></div><button className="primary-btn full" onClick={()=>setSelected(null)}>Fechar</button></div></div>}
+    {selected&&<div className="modal-bg" onClick={()=>setSelected(null)}><div className="qr-modal" onClick={e=>e.stopPropagation()}><button className="modal-x" onClick={()=>setSelected(null)}><X/></button><div className="qr-art"><QRCodeSVG value={"ESTOQUE-TI-DEMO:" + selected.qrCodeId} size={124} level="H" includeMargin /></div><span className="eyebrow">IDENTIFICAÇÃO DO EQUIPAMENTO</span><h2>{selected.name}</h2><p>{selected.code} · {selected.plant}</p><div className="qr-info"><b>QR Code de teste escaneável</b><small>Este código usa o ID único {selected.qrCodeId} deste cadastro demonstrativo. Na integração, será substituído por uma URL persistente do banco V2.</small></div><button className="primary-btn full" onClick={()=>setSelected(null)}>Fechar</button></div></div>}
     {scannerOpen&&<ScannerModal onClose={()=>setScannerOpen(false)} onScan={handleScan}/>}
   </div>
 }
