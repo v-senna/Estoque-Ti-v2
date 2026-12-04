@@ -1,34 +1,36 @@
-# Estoque TI V2 — Laboratório
+# Estoque TI V2 — Homologação
 
-Aplicação de demonstração da próxima versão do sistema de gestão de equipamentos de TI da Cerâmica Carmelo Fior.
+Ambiente independente para validar a próxima versão do sistema de gestão de equipamentos de TI.
 
-## Primeira entrega: interface demonstrativa
+## Isolamento
+- Somente dados fictícios.
+- Sem conexão com Supabase nesta fase.
+- Sem autenticação real.
+- Não usar credenciais, dados ou banco da V1.
+- A publicação de homologação não é produção.
 
-- Dashboard com indicadores fictícios.
-- Navegação responsiva para desktop e celular.
-- Listagem e busca de equipamentos.
-- Filtro por planta.
-- Cadastro demonstrativo em memória.
-- Histórico de movimentações com observações.
-- Telas iniciais de relatórios, usuários e configurações.
-- QR Codes demonstrativos escaneáveis por equipamento.\n- Módulo Leitor QR com acesso à câmera e seleção de câmeras disponíveis.
+## Funcionalidades demonstrativas
+- Dashboard, equipamentos, movimentações e relatórios.
+- QR Code único por cadastro, baseado em um UUID estável.
+- Leitor QR usando câmera do dispositivo.
+- Consulta local do item pelo UUID lido.
+- Interface responsiva preservando o layout visual da primeira entrega.
 
-## Tecnologias
-- React 18 + Vite
-- Lucide React
-- CSS responsivo
-
-## Executar localmente
+## Executar
 ```bash
 npm install
 npm run dev
+npm test
+npm run build
 ```
 
-## Publicação Netlify
+## Netlify
+- Branch de homologação: `test/v2-homologacao-dados-ficticios`
 - Build command: `npm run build`
 - Publish directory: `dist`
 
-## Aviso importante
-Esta versão utiliza dados fictícios em memória. Não há conexão com Supabase, não autentica usuários e não grava estoque real. O leitor acessa a câmera real após autorização do usuário. Os QR Codes demonstrativos identificam itens fictícios pelo código interno; ainda não são URLs persistentes nem consultam o banco.
+## Limites desta fase
+A câmera lê QR Codes reais, mas os dados consultados ainda são fictícios e ficam no frontend. Não há consulta dinâmica ao Supabase, sincronização entre dispositivos, Realtime, persistência ou autenticação. A integração com o banco de laboratório será uma etapa posterior.
 
-A integração será feita posteriormente com o projeto Supabase exclusivo da V2. **Nunca configurar este projeto com credenciais do Supabase de produção.**
+## Plano de homologação
+Consulte `docs/PLANO_HOMOLOGACAO.md`.
