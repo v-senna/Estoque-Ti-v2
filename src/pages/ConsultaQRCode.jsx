@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Camera, ArrowLeft, RefreshCw, Package } from 'lucide-react'
+import { ArrowLeft, RefreshCw, Package } from 'lucide-react'
 import { PLANTAS, demoPlanta } from '../lib/plantas'
 import { supabase } from '../lib/supabase'
 import { isDemo, calcStatus, statusLabel } from '../lib/constants'
@@ -19,13 +19,13 @@ export default function ConsultaQRCode() {
       let encontrado = null
       if (isDemo()) {
         for (const p of PLANTAS) {
-          const item = demoPlanta(p.codigo).equipamentos.find(e => e.qr_code_id === qrCodeId)
+          const item = demoPlanta(p.codigo).equipamentos.find(e => e.id === qrCodeId)
           if (item) { encontrado = item; setPlantaCodigo(p.codigo); break }
         }
       } else {
         const { data, error } = await supabase.from('equipamentos')
           .select('*')
-          .eq('qr_code_id', qrCodeId)
+          .eq('id', qrCodeId)
           .maybeSingle()
         if (error) throw error
         encontrado = data
@@ -43,9 +43,28 @@ export default function ConsultaQRCode() {
   useEffect(() => { carregar() }, [qrCodeId])
 
   useEffect(() => {
+    if (!isDemo()) return
+    const sincronizarOutraAba = event => {
+      if (!event.key?.startsWith('estoque-ti-v2-demo-') || !event.newValue) return
+      try {
+        const dados = JSON.parse(event.newValue)
+        const item = dados.equipamentos?.find(e => e.id === qrCodeId)
+        if (item) {
+          setEquipamento(item)
+          setPlantaCodigo(item.planta_id)
+        }
+      } catch (error) {
+        console.warn('[V2 demo] Não foi possível sincronizar a ficha:', error)
+      }
+    }
+    window.addEventListener('storage', sincronizarOutraAba)
+    return () => window.removeEventListener('storage', sincronizarOutraAba)
+  }, [qrCodeId])
+
+  useEffect(() => {
     if (isDemo() || !qrCodeId || !plantaCodigo) return
     const channel = supabase.channel('equipamento-qr-' + qrCodeId)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'equipamentos', filter: 'qr_code_id=eq.' + qrCodeId }, payload => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'equipamentos', filter: 'id=eq.' + qrCodeId }, payload => {
         if (payload.new) setEquipamento(payload.new)
         else carregar()
       }).subscribe()
