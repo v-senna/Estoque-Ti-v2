@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { BrowserMultiFormatReader } from '@zxing/browser'
 import { Camera, ScanLine, X } from 'lucide-react'
 import { Modal } from '../components/ui/Modal'
+import { extractQrCodeId } from '../lib/inventory'
 
 export default function LeitorQR() {
   const navigate = useNavigate()
@@ -27,12 +28,11 @@ export default function LeitorQR() {
 
   const tratarLeitura = useCallback((texto) => {
     try {
-      const url = new URL(texto, window.location.origin)
-      const match = url.pathname.match(/\/equipamento\/([0-9a-f-]{36})\/?$/i)
-      if (!match) throw new Error('Este QR Code não pertence a um equipamento cadastrado no Estoque TI V2.')
+      const id = extractQrCodeId(texto)
+      if (!id) throw new Error('Este QR Code não pertence a um equipamento cadastrado no Estoque TI V2.')
       pararCamera()
       setAberto(false)
-      navigate(`/equipamento/${match[1]}`)
+      navigate(`/equipamento/${id}`)
     } catch (e) {
       if (e instanceof TypeError) setErro('O conteúdo lido não é um QR Code de equipamento válido.')
       else setErro(e.message || 'Não foi possível interpretar o QR Code.')
