@@ -1,0 +1,13 @@
+{
+  "name": "Gestão de Equipamentos T.I. — Carmelo Fior V2",
+  "short_name": "Estoque TI",
+  "description": "Gestão de equipamentos de tecnologia da informação",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#0F1B3B",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
