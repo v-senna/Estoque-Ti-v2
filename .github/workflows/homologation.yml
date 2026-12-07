@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/v2-interface-demo
+      - feat/v2-mesmo-layout-v1-foto-qr
   pull_request:
     branches:
       - main
