@@ -9,11 +9,12 @@ function escapeHtml(value = '') {
 }
 
 export function EquipamentoQRCode({ equipamento, plantaNome = '' }) {
-  if (!equipamento?.qr_code_id) return null
-  const url = buildQrUrl(window.location.origin, equipamento.qr_code_id)
+  if (!equipamento?.id) return null
+  const equipmentId = equipamento.id
+  const url = buildQrUrl(window.location.origin, equipmentId)
 
   function imprimir() {
-    const svg = document.getElementById(`qr-${equipamento.qr_code_id}`)?.outerHTML
+    const svg = document.getElementById(`qr-${equipmentId}`)?.outerHTML
     if (!svg) return
     const popup = window.open('', '_blank', 'width=480,height=560')
     if (!popup) {
@@ -27,7 +28,7 @@ export function EquipamentoQRCode({ equipamento, plantaNome = '' }) {
       .brand{font-size:10px;font-weight:bold;letter-spacing:2px;color:#0F1B3B;margin-bottom:8px}
       .id{font:10px monospace;color:#555;overflow-wrap:anywhere;margin-top:8px}
       @media print{body{padding:0}.label{border:0}}
-    </style></head><body><div class="label"><div class="brand">CARMELO FIOR · T.I.</div>${svg}<h1>${escapeHtml(equipamento.nome)}</h1><p>Referência: ${escapeHtml(equipamento.codigo)}</p><p>Planta: ${escapeHtml(plantaNome)}</p><div class="id">ID: ${escapeHtml(equipamento.qr_code_id)}</div></div><script>window.onload=()=>window.print()</script></body></html>`)
+    </style></head><body><div class="label"><div class="brand">CARMELO FIOR · T.I.</div>${svg}<h1>${escapeHtml(equipamento.nome)}</h1><p>Referência: ${escapeHtml(equipamento.codigo)}</p><p>Planta: ${escapeHtml(plantaNome)}</p><div class="id">ID: ${escapeHtml(equipmentId)}</div></div><script>window.onload=()=>window.print()</script></body></html>`)
     popup.document.close()
   }
 
