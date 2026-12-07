@@ -12,17 +12,19 @@ import Identificacao from './pages/Identificacao'
 import MinhaConta from './pages/MinhaConta'
 import AdminUsuarios from './pages/AdminUsuarios'
 import TrocaObrigatoria from './pages/TrocaObrigatoria'
-import { isDemo } from './lib/constants'
+import LeitorQR from './pages/LeitorQR'
+import ConsultaQRCode from './pages/ConsultaQRCode'
 
 function AppShell() {
   const {identificado,carregandoSessao,usuario}=useUsuario()
   const {planta}=usePlanta()
-  if(isDemo()) return <div style={{padding:32}}>Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY para habilitar o acesso seguro.</div>
   if(carregandoSessao) return <div style={{padding:32}}>Verificando sessão...</div>
   if(!identificado) return <Identificacao/>
   if(usuario?.senhaPendente) return <TrocaObrigatoria/>
   if(usuario?.master) return <div className="app-shell"><Header/><main className="main-content"><Routes>
     <Route path="/minha-conta" element={<MinhaConta/>}/>
+      <Route path="/leitor-qr" element={<LeitorQR/>}/>
+      <Route path="/equipamento/:qrCodeId" element={<ConsultaQRCode/>}/>
     <Route path="*" element={<AdminUsuarios/>}/>
   </Routes></main><BottomNav/></div>
   if(!planta) return <div style={{padding:32}}>Nenhuma planta autorizada.</div>
@@ -34,6 +36,8 @@ function AppShell() {
       <Route path="/cadastro" element={<CadastroEquipamento/>}/>
       <Route path="/movimentacao" element={<Movimentacao/>}/>
       <Route path="/relatorios" element={<Relatorios/>}/>
+      <Route path="/leitor-qr" element={<LeitorQR/>}/>
+      <Route path="/equipamento/:qrCodeId" element={<ConsultaQRCode/>}/>
       <Route path="/minha-conta" element={<MinhaConta/>}/>
     </Routes></main>
     <BottomNav/>
