@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Camera, ArrowLeft, RefreshCw, Package } from 'lucide-react'
-import { useEquipamentos } from '../hooks/useEquipamentos'
-import { usePlanta } from '../context/PlantaContext'
 import { PLANTAS, demoPlanta } from '../lib/plantas'
 import { supabase } from '../lib/supabase'
 import { isDemo, calcStatus, statusLabel } from '../lib/constants'
 
 export default function ConsultaQRCode() {
   const { qrCodeId } = useParams()
-  const { planta } = usePlanta()
-  const { equipamentos, refetch } = useEquipamentos()
   const [equipamento, setEquipamento] = useState(null)
   const [plantaCodigo, setPlantaCodigo] = useState('')
   const [loading, setLoading] = useState(true)
