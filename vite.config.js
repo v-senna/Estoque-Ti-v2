@@ -10,6 +10,7 @@ export default defineConfig({
       includeAssets: ['icons/icon.svg'],
       manifest: false,
       workbox: {
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [{
           urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
