@@ -82,7 +82,7 @@ export default function LeitorQR() {
     }
   }, [pararCamera, tratarLeitura])
 
-  useEffect(() => () => pararCamera(), [pararCamera])
+  useEffect(() => {\n    if (aberto) iniciarCamera()\n    else pararCamera()\n  }, [aberto])\n\n  useEffect(() => () => pararCamera(), [pararCamera])
 
   return <div style={{padding:16,maxWidth:560,margin:'0 auto',display:'grid',gap:14}}>
     <h2 style={{fontSize:20,margin:0,color:'#0F1B3B'}}>Leitor de QR Code</h2>
@@ -92,7 +92,7 @@ export default function LeitorQR() {
       <div style={{width:64,height:64,borderRadius:16,background:'#e8ebf2',color:'#0F1B3B',display:'grid',placeItems:'center'}}><ScanLine size={30}/></div>
       <b style={{color:'#0F1B3B'}}>Pronto para escanear</b>
       <span style={{fontSize:12,color:'#64748b',textAlign:'center'}}>O QR Code não contém a quantidade. Ele guarda apenas o endereço e o ID do cadastro.</span>
-      <button className="btn btn-primary" onClick={()=>{setAberto(true);iniciarCamera()}} disabled={iniciando}>
+      <button className="btn btn-primary" onClick={()=>{setErro('');setAberto(true)}} disabled={iniciando}>
         <Camera size={17}/> {iniciando?'Iniciando câmera...':'Abrir câmera'}
       </button>
     </div>
