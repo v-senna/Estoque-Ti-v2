@@ -34,9 +34,9 @@ export function EquipamentoQRCode({ equipamento, plantaNome = '' }) {
 
   return <section className="card" style={{padding:16,display:'grid',justifyItems:'center',gap:9}}>
     <div style={{fontWeight:800,fontSize:13,color:'#0F1B3B'}}>Identificação QR Code</div>
-    <QRCodeSVG id={`qr-${equipamento.qr_code_id}`} value={url} size={148} level="H" includeMargin/>
+    <QRCodeSVG id={`qr-${equipmentId}`} value={url} size={148} level="H" includeMargin/>
     <div style={{fontSize:11,color:'#64748b',textAlign:'center'}}>QR permanente do cadastro · não muda com as movimentações</div>
-    <div style={{fontSize:10,color:'#94a3b8',fontFamily:'monospace',overflowWrap:'anywhere',textAlign:'center'}}>{equipamento.qr_code_id}</div>
+    <div style={{fontSize:10,color:'#94a3b8',fontFamily:'monospace',overflowWrap:'anywhere',textAlign:'center'}}>{equipmentId}</div>
     <button type="button" className="btn btn-outline" onClick={imprimir}><Printer size={15}/> Imprimir etiqueta</button>
   </section>
 }
