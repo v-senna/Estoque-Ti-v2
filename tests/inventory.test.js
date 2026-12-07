@@ -3,50 +3,51 @@ import assert from 'node:assert/strict'
 import {
   applyStockMovement,
   buildQrUrl,
-  extractQrCodeId,
+  extractEquipmentId,
   findItemByQrPayload,
   makeDemoItem,
 } from '../src/lib/inventory.js'
 
 const items = [
-  { codigo: 'TI-001', qr_code_id: '11111111-1111-4111-8111-111111111001', nome: 'Notebook teste', estoque_atual: 18 },
-  { codigo: 'TI-002', qr_code_id: '22222222-2222-4222-8222-222222222002', nome: 'Monitor teste', estoque_atual: 26 },
+  { id: '11111111-1111-4111-8111-111111111001', codigo: 'TI-001', nome: 'Notebook teste', estoque_atual: 18 },
+  { id: '22222222-2222-4222-8222-222222222002', codigo: 'TI-002', nome: 'Monitor teste', estoque_atual: 26 },
 ]
 
-test('cada cadastro gera QR URL com UUID próprio', () => {
-  const first = buildQrUrl('https://v2-lab.netlify.app', items[0].qr_code_id)
-  const second = buildQrUrl('https://v2-lab.netlify.app', items[1].qr_code_id)
+test('QR Code usa diretamente o ID primário de cada cadastro', () => {
+  const first = buildQrUrl('https://v2-lab.netlify.app', items[0].id)
+  const second = buildQrUrl('https://v2-lab.netlify.app', items[1].id)
   assert.match(first, /\/equipamento\/11111111-1111-4111-8111-111111111001$/)
   assert.notEqual(first, second)
 })
 
-test('scanner extrai somente UUID de URL de equipamento válida', () => {
-  assert.equal(extractQrCodeId(buildQrUrl('https://v2-lab.netlify.app', items[1].qr_code_id)), items[1].qr_code_id)
-  assert.equal(extractQrCodeId('https://v2-lab.netlify.app/equipamentos'), null)
-  assert.equal(extractQrCodeId('conteudo aleatorio'), null)
+test('scanner extrai somente UUID de rota válida de equipamento', () => {
+  assert.equal(extractEquipmentId(buildQrUrl('https://v2-lab.netlify.app', items[1].id)), items[1].id)
+  assert.equal(extractEquipmentId('https://v2-lab.netlify.app/equipamentos'), null)
+  assert.equal(extractEquipmentId('conteudo aleatorio'), null)
 })
 
-test('consulta encontra cadastro pelo QR UUID, não pelo código comercial', () => {
-  const payload = buildQrUrl('https://v2-lab.netlify.app', items[1].qr_code_id)
+test('consulta identifica o registro pelo ID primário, não pela referência comercial', () => {
+  const payload = buildQrUrl('https://v2-lab.netlify.app', items[1].id)
   assert.equal(findItemByQrPayload(items, payload), items[1])
   assert.equal(findItemByQrPayload(items, 'TI-001'), null)
 })
 
-test('QR permanece igual e não codifica quantidade após entrada e saída', () => {
-  const qrBefore = buildQrUrl('https://v2-lab.netlify.app', items[0].qr_code_id)
+test('QR permanece igual após entrada e saída, sem codificar a quantidade', () => {
+  const qrBefore = buildQrUrl('https://v2-lab.netlify.app', items[0].id)
   const afterEntry = applyStockMovement(items[0].estoque_atual, 'ENTRADA', 5)
   const afterExit = applyStockMovement(afterEntry, 'SAIDA', 8)
-  const qrAfter = buildQrUrl('https://v2-lab.netlify.app', items[0].qr_code_id)
+  const qrAfter = buildQrUrl('https://v2-lab.netlify.app', items[0].id)
   assert.equal(afterExit, 15)
   assert.equal(qrBefore, qrAfter)
   assert.equal(qrAfter.includes('15'), false)
 })
 
-test('cada cadastro novo recebe UUIDs independentes e foto vazia', () => {
+test('novo cadastro recebe ID primário que também é o ID do QR', () => {
   const first = makeDemoItem({ codigo: 'TI-NEW-1' })
   const second = makeDemoItem({ codigo: 'TI-NEW-2' })
   assert.notEqual(first.id, second.id)
-  assert.notEqual(first.qr_code_id, second.qr_code_id)
+  assert.equal(first.qr_code_id, first.id)
+  assert.equal(second.qr_code_id, second.id)
   assert.equal(first.foto_data_url, '')
 })
 
