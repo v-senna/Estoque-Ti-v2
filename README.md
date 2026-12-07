@@ -1,63 +1,53 @@
-# Estoque TI — Versão 2.0 (Laboratório)
+# Estoque TI V2 — Homologação visual e funcional
 
-Projeto experimental independente do sistema de Gestão de Equipamentos de T.I. utilizado em produção.
+A V2 reutiliza o frontend real da V1 para manter a experiência já conhecida pela equipe. O escopo desta entrega é acrescentar foto única por cadastro, QR Code permanente baseado no ID primário do equipamento e leitura pela câmera.
 
-## Objetivo
+## Interface preservada
+- Cabeçalho e seletor de planta.
+- Cards e listagem de equipamentos.
+- Cadastro e edição.
+- Navegação inferior original.
+- Movimentações e relatórios da V1.
 
-Validar melhorias antes de qualquer decisão de incorporá-las à versão de produção, começando por:
+O leitor é acessado pelo botão **Ler QR Code** na tela Equipamentos; a navegação principal não foi reorganizada.
 
-- Uma fotografia opcional por cadastro de equipamento.
-- Um QR Code único por cadastro (não por unidade física).
-- Consulta mobile da ficha do equipamento ao escanear o QR Code.
-- Exibição da fotografia, código, planta, situação e quantidade atual.
-- Testes de movimentação e atualização da quantidade em tempo real/ao recarregar a ficha.
+## Recursos adicionados
+- Uma foto opcional por cadastro, com compressão no navegador e prévia no cadastro/lista/ficha.
+- QR Code que contém a URL `/equipamento/{id}`, em que `id` é o UUID primário daquele cadastro.
+- QR Code não contém quantidade e não muda com entradas ou saídas.
+- Etiqueta imprimível.
+- Leitor por câmera com preferência pela câmera traseira.
+- Ficha de consulta que procura o registro pelo ID e mostra a quantidade atual armazenada no ambiente de teste.
+
+## Modo de homologação atual
+Sem variáveis de ambiente do Supabase, o app usa somente dados fictícios:
+- Seis cadastros de demonstração por planta.
+- Dados e movimentações salvos no `localStorage` do navegador.
+- Foto comprimida salva como dado local no navegador.
+- Novos cadastros recebem UUID estável por registro e QR Code baseado no mesmo UUID.
+
+**Limitação desta fase:** registros criados pelo usuário são locais ao navegador/dispositivo em que foram cadastrados. Para compartilhar novos registros, fotos e quantidades entre celulares/computadores, precisamos conectar o novo Supabase V2 e testar Storage, RLS, operações de estoque e Realtime.
 
 ## Isolamento obrigatório
+- Não configurar credenciais do Supabase de produção.
+- Não importar planilhas reais nem usuários reais.
+- Manter o site Netlify separado da V1.
+- Não promover esta branch à produção.
 
-Esta versão deve utilizar:
+## Netlify — ambiente de homologação
+- Branch: `feat/v2-mesmo-layout-v1-foto-qr`
+- Build: `npm run build`
+- Publish directory: `dist`
+- Nesta fase, manter variáveis Supabase não configuradas para permanecer no modo de dados fictícios.
 
-- Repositório GitHub próprio: `v-senna/Estoque-Ti-v2`.
-- Projeto Supabase exclusivo para testes.
-- Bucket de Storage exclusivo para fotografias de teste.
-- Site/ambiente Netlify separado, somente quando necessário.
+## Qualidade
+```bash
+npm install
+npm test
+npm run build
+```
 
-**Nunca configurar esta versão com as credenciais do Supabase ou Netlify de produção.**
-Não copiar arquivos `.env`, chaves, tokens, dados pessoais ou dados reais de usuários.
+Ver `docs/PLANO_HOMOLOGACAO.md` para cenários e critérios de aceite.
 
-## Estratégia técnica inicial
-
-Manter React + Vite + Supabase + PostgreSQL, aproveitando a experiência da versão 1.0, mas revisar a implementação antes de reutilizar componentes.
-
-### Modelo de dados proposto (a validar)
-
-- `equipamentos`: manter os dados operacionais e acrescentar `foto_path` (caminho do arquivo no Storage) e `qr_token` (identificador aleatório e único).
-- O QR Code deve conter somente uma URL pública de consulta com identificador opaco; nunca incluir quantidade, nome de usuário, credenciais ou dados sensíveis.
-- A página de consulta deve buscar a quantidade atual no banco. Assim, mudanças no estoque não exigem reimprimir a etiqueta.
-- A fotografia será armazenada no Supabase Storage; no banco fica apenas o caminho do arquivo.
-- Definir acesso de leitura da ficha pública com cuidado, sem expor dados internos ou permitir movimentações sem autenticação.
-
-## Etapas
-
-1. Preparar a base do frontend a partir da V1.0, sem credenciais nem dados de produção.
-2. Criar e configurar um novo projeto Supabase de laboratório.
-3. Criar migrações próprias para foto e QR Code.
-4. Implementar upload/visualização de foto.
-5. Implementar geração, impressão e leitura do QR Code.
-6. Criar uma página de consulta segura e responsiva.
-7. Testar com registros fictícios e validar permissões.
-8. Documentar resultados antes de qualquer migração para produção.
-
-## Status
-
-- [x] Repositório de laboratório criado.
-- [x] Regras de isolamento documentadas.
-- [ ] Base React/Vite preparada.
-- [ ] Projeto Supabase de laboratório criado.
-- [ ] Foto por equipamento.
-- [ ] QR Code único por cadastro.
-- [ ] Página mobile de consulta.
-- [ ] Testes funcionais e de segurança.
-
-## Desenvolvimento
-
-As alterações devem ser feitas primeiro em branches de trabalho e integradas à `main` após revisão e testes. A publicação em hospedagem é manual e separada da produção.
+## Próxima fase
+Conectar exclusivamente o projeto Supabase V2, ajustar a camada de dados ao esquema UUID/planta atual, armazenar fotos no bucket privado, validar políticas RLS, registrar movimentações transacionais e atualizar a ficha por Realtime. Só então considerar testes compartilhados entre dispositivos e possível promoção.
