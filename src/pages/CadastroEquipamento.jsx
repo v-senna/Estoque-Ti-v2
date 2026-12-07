@@ -48,10 +48,31 @@ export default function CadastroEquipamento() {
   function alterar(key,value) {setForm(v=>({...v,[key]:value}))}
   function carregarFoto(file) {
     if (!file) return
-    if (!file.type.startsWith('image/')) { setErro('Selecione um arquivo de imagem.'); return }
-    if (file.size > 2 * 1024 * 1024) { setErro('A foto deve ter até 2 MB para os testes de homologação.'); return }
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      setErro('Selecione uma imagem JPG, PNG ou WEBP.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErro('A foto original deve ter até 5 MB.')
+      return
+    }
     const reader = new FileReader()
-    reader.onload = () => alterar('foto_data_url', String(reader.result || ''))
+    reader.onload = () => {
+      const imagem = new Image()
+      imagem.onload = () => {
+        const max = 1100
+        const escala = Math.min(1, max / Math.max(imagem.width, imagem.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(imagem.width * escala))
+        canvas.height = Math.max(1, Math.round(imagem.height * escala))
+        const contexto = canvas.getContext('2d')
+        if (!contexto) { setErro('Não foi possível processar a foto.'); return }
+        contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height)
+        alterar('foto_data_url', canvas.toDataURL('image/jpeg', 0.72))
+      }
+      imagem.onerror = () => setErro('O arquivo de imagem não pôde ser aberto.')
+      imagem.src = String(reader.result || '')
+    }
     reader.onerror = () => setErro('Não foi possível ler a foto selecionada.')
     reader.readAsDataURL(file)
   }
@@ -122,7 +143,7 @@ export default function CadastroEquipamento() {
       <label style={{display:'grid',gap:8,fontWeight:600,fontSize:13}}>
         Foto do equipamento (opcional)
         <input className="form-control" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>carregarFoto(e.target.files?.[0])}/>
-        <span style={{fontSize:11,color:'#64748b',fontWeight:400}}>Uma foto por cadastro. JPG, PNG ou WEBP, até 2 MB durante a homologação.</span>
+        <span style={{fontSize:11,color:'#64748b',fontWeight:400}}>Uma foto por cadastro. JPG, PNG ou WEBP, até 5 MB originais. A imagem é reduzida para o navegador de testes.</span>
         {form.foto_data_url ? <img src={form.foto_data_url} alt="Prévia do equipamento" style={{width:'100%',maxHeight:220,objectFit:'contain',borderRadius:12,background:'#f8fafc',padding:8}}/> : <span style={{display:'flex',alignItems:'center',gap:8,color:'#94a3b8'}}><Camera size={18}/> Nenhuma foto selecionada</span>}
         {form.foto_data_url&&<button type="button" className="btn btn-ghost" onClick={()=>alterar('foto_data_url','')}>Remover foto</button>}
       </label>
