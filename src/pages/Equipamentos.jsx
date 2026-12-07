@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Plus, Upload, X, Filter } from 'lucide-react'
+import { Search, Plus, Upload, X, Filter, ScanLine } from 'lucide-react'
 import { useEquipamentos } from '../hooks/useEquipamentos'
 import { EquipamentoCard } from '../components/equipamentos/EquipamentoCard'
 import { UploadPlanilha }  from '../components/equipamentos/UploadPlanilha'
@@ -71,7 +71,10 @@ export default function Equipamentos() {
         </div>
 
         {/* Ações */}
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn btn-outline" style={{ flex: 1, fontSize: 12 }} onClick={() => navigate('/leitor-qr')}>
+            <ScanLine size={14} /> Ler QR Code
+          </button>
           <button className="btn btn-ghost" style={{ flex: 1, fontSize: 12 }} onClick={() => setShowFiltros(!showFiltros)}>
             <Filter size={14} /> Filtros
           </button>
