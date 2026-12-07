@@ -1,67 +1,88 @@
 # Plano de homologação — Estoque TI V2
 
-## Regras do ambiente
-1. Usar somente cadastros, nomes, quantidades e movimentações fictícias.
-2. Não importar planilhas reais nem usuários reais.
+## Escopo desta rodada
+Validar o frontend com o layout da V1, fotografia única por cadastro, QR Code vinculado ao ID primário, impressão da etiqueta, leitura pela câmera e consulta da ficha com massa fictícia local.
+
+## Regras
+1. Usar somente cadastros, nomes, quantidades, fotos e movimentações fictícias.
+2. Não importar planilhas ou usuários reais.
 3. Não configurar variáveis do Supabase de produção.
-4. Não promover a V2 para produção durante esta etapa.
-5. Registrar resultado, evidência, responsável e data para cada cenário.
+4. Manter a V2 em um site Netlify separado da V1.
+5. Não publicar em produção antes de aprovar todas as fases.
+6. Registrar navegador, dispositivo, caso, resultado e evidência.
 
-## Massa fictícia inicial
-| Código | Equipamento | Planta fictícia | Saldo inicial | Mínimo |
-|---|---|---|---:|---:|
-| TI-001 | Notebook Dell Latitude 5440 | Matriz | 18 | 5 |
-| TI-002 | Monitor Dell 24 P2422H | Matriz | 26 | 8 |
-| TI-003 | Teclado USB ABNT2 | Serra Azul | 4 | 10 |
-| TI-004 | Mouse óptico USB | Piso Forte | 32 | 10 |
-| TI-005 | Headset USB | Matriz | 0 | 4 |
-| TI-006 | Impressora térmica Zebra | SC2 | 3 | 2 |
+## Massa fictícia atual
+O navegador cria seis equipamentos de demonstração por planta (Matriz, Serra Azul, Piso Forte, Cecafi RN e SC2). Os UUIDs iniciais são determinísticos entre dispositivos para facilitar a leitura de etiquetas de teste. Cadastros criados durante o teste recebem UUIDs aleatórios e ficam salvos no navegador que os criou.
 
-Todos os IDs QR desta fase são UUIDs fixos de demonstração. No backend, cada registro deverá receber seu próprio UUID persistente.
+| Código | Equipamento | Saldo de demonstração | Mínimo |
+|---|---|---:|---:|
+| NB-001 | Notebook Dell Latitude 5420 | 2 | 3 |
+| MN-025 | Monitor LG 27 Full HD | 5 | 5 |
+| TC-110 | Teclado USB Logitech K120 | 50 | 10 |
+| NBK-012 | Nobreak SMS 1200VA | 8 | 8 |
+| SW-005 | Switch TP-Link 24 portas | 0 | 2 |
+| PR-033 | Impressora HP LaserJet | 3 | 1 |
+| PC-017 | Desktop Lenovo ThinkCentre | 1 | 2 |
+| MS-008 | Mouse sem fio Logitech M370 | 22 | 10 |
 
-## Casos de teste
+Todos os dados acima são fictícios. O estado do modo local é armazenado em `localStorage`.
 
+## Testes automatizados
+| ID | Cenário | Critério |
+|---|---|---|
+| CI-01 | `npm test` | Testes de QR/UUID e regras básicas de entrada/saída aprovados |
+| CI-02 | `npm run build` | Build Vite/PWA finaliza sem erro |
+| QR-01 | Gerar etiquetas de dois registros | URLs diferentes com o ID primário de cada registro |
+| QR-02 | Alterar estoque por entrada/saída | O conteúdo do QR permanece idêntico |
+| QR-03 | URL/QR inválido | O leitor rejeita conteúdo sem rota/UUID válido |
+| EST-01 | Entrada válida | Quantidade soma |
+| EST-02 | Saída válida | Quantidade diminui |
+| EST-03 | Saída maior que saldo | Bloqueada, sem saldo negativo |
+| EST-04 | Quantidade zero, negativa ou fracionária | Rejeitada |
+
+## Testes manuais nesta rodada
 | ID | Cenário | Resultado esperado |
 |---|---|---|
-| UI-01 | Abrir dashboard em desktop | Layout preservado, sem quebra |
-| UI-02 | Abrir menu em celular | Menu responsivo e navegável |
-| EQ-01 | Pesquisar por código/nome | Somente itens correspondentes |
-| EQ-02 | Filtrar por planta | Lista respeita a planta |
-| EQ-03 | Cadastrar item fictício | Novo item aparece na lista e recebe UUID único |
-| QR-01 | Gerar QR de dois cadastros | Conteúdos diferentes, cada um ligado ao UUID próprio |
-| QR-02 | Ler QR de um cadastro | Abre o item correspondente |
-| QR-03 | Ler QR desconhecido | Informa que não existe cadastro correspondente |
-| QR-04 | Ler etiqueta após alterar saldo no banco | Na futura integração, exibe saldo atual consultado, não saldo impresso |
-| CAM-01 | Autorizar câmera em HTTPS | Vídeo inicia e leitor permanece ativo |
-| CAM-02 | Negar permissão | Mensagem clara e instrução para autorizar |
-| CAM-03 | Dispositivo sem câmera | Mensagem de indisponibilidade |
-| CAM-04 | Selecionar câmera traseira/frontal | Leitor reinicia usando a câmera selecionada |
-| EST-01 | Entrada de quantidade positiva | Saldo aumenta pelo valor da entrada |
-| EST-02 | Saída dentro do saldo | Saldo diminui corretamente |
-| EST-03 | Saída maior que saldo | Operação bloqueada; saldo não fica negativo |
-| EST-04 | Quantidade zero/negativa | Operação rejeitada |
-| EST-05 | Atualização concorrente | Sem perda de saldo; atualização transacional no backend |
-| RT-01 | Atualizar saldo com ficha aberta | Na integração, Realtime atualiza a ficha |
-| SEC-01 | Usuário sem permissão tenta consultar planta | Acesso negado pelo RLS |
-| SEC-02 | Usuário tenta movimentar outra planta | Operação bloqueada no backend |
-| REL-01 | Conferir histórico | Tipo, quantidade, usuário, data e observação coerentes |
+| UI-01 | Abrir em desktop | Aparência/navegação equivalente à V1 |
+| UI-02 | Abrir em celular | Layout responsivo preservado |
+| EQ-01 | Cadastrar equipamento | Registro aparece na lista com ID UUID |
+| IMG-01 | Selecionar uma foto | Prévia aparece e fica vinculada ao único cadastro |
+| IMG-02 | Substituir/remover foto | Apenas a foto daquele cadastro muda |
+| QR-04 | Abrir QR da ficha | Código é escaneável e usa o ID do registro |
+| QR-05 | Imprimir etiqueta | Etiqueta mostra QR, referência, nome e ID |
+| CAM-01 | Permitir câmera em HTTPS | Vídeo inicia |
+| CAM-02 | Negar permissão | Orientação de autorização aparece |
+| CAM-03 | Dispositivo sem câmera | Mensagem de indisponibilidade aparece |
+| CAM-04 | Selecionar câmera alternativa | Scanner reinicia usando a câmera escolhida |
+| SCAN-01 | Ler QR de item de demonstração | Ficha correta abre |
+| SCAN-02 | Alterar saldo e reabrir ficha no mesmo navegador | Ficha mostra o saldo salvo atual |
+| SCAN-03 | Ler QR de item criado em outro navegador/dispositivo | **Bloqueado nesta fase local**; só será validado após conectar Supabase V2 |
 
-## Critérios de aceite antes de produção
-- Todos os testes críticos QR, câmera, saldo e segurança aprovados.
-- Build de produção sem erros.
-- RLS testado com contas fictícias de perfis diferentes.
-- Movimentação transacional validada no Supabase de laboratório.
-- QR aponta para URL estável e busca o registro pelo UUID no banco.
-- Atualização Realtime validada em dois dispositivos.
-- Backup e plano de reversão documentados.
-- Aprovação do responsável pelo sistema.
+## Próxima fase — Supabase V2
+Ainda pendente:
+- Conectar ao Supabase V2 (e somente ao projeto de laboratório).
+- Alinhar os campos do frontend com as tabelas UUID e `planta_id` UUID já criadas.
+- Garantir que o QR use o ID primário persistente.
+- Upload e leitura de foto no bucket privado do Storage.
+- RLS validado para perfis e plantas fictícias.
+- Movimentação transacional atualizando saldo + histórico.
+- Realtime atualizando a ficha aberta quando outra sessão movimentar o equipamento.
+- Testar leitura do mesmo QR em dois dispositivos independentes.
 
-## Registro de execução
-Preencher em cada rodada:
+## Critérios antes de produção
+- Testes automatizados e build aprovados.
+- Leitura real da câmera validada em Android e iOS.
+- Consulta de QR no backend e atualização de estoque entre dois dispositivos.
+- Foto privada acessível somente conforme política de autorização definida.
+- RLS e movimentações negativas/concorrentes testadas.
+- Backup, plano de reversão e aprovação formal.
+- V1 e seu Supabase permanecem preservados durante todo o processo.
+
+## Registro por cenário
 - Data/hora:
-- Versão/commit:
-- Navegador e dispositivo:
+- Commit/versão:
 - Caso:
+- Dispositivo/navegador:
 - Resultado: aprovado / reprovado / bloqueado:
 - Evidência:
 - Observação/correção:
