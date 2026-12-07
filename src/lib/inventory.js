@@ -21,3 +21,15 @@ export function applyStockMovement(currentQuantity, type, amount) {
   }
   throw new Error('Tipo de movimentação inválido')
 }
+
+export function makeDemoItem(data) {
+  return {
+    id: crypto.randomUUID(),
+    qrCodeId: crypto.randomUUID(),
+    fotoUrl: '',
+    qty: 0,
+    min: 0,
+    status: 'Ativo',
+    ...data,
+  }
+}

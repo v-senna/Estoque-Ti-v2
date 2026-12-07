@@ -1,20 +1,12 @@
-# Estoque TI V2 — Homologação
+# Estoque TI V2 — laboratório
 
-Ambiente independente para validar a próxima versão do sistema de gestão de equipamentos de TI.
+Frontend experimental inspirado no aplicativo V1 da Cerâmica Carmelo Fior, preservando a experiência visual enquanto adiciona foto única por equipamento, QR Code individual e consulta dinâmica ao estoque.
 
 ## Isolamento
-- Somente dados fictícios.
-- Sem conexão com Supabase nesta fase.
-- Sem autenticação real.
-- Não usar credenciais, dados ou banco da V1.
-- A publicação de homologação não é produção.
-
-## Funcionalidades demonstrativas
-- Dashboard, equipamentos, movimentações e relatórios.
-- QR Code único por cadastro, baseado em um UUID estável.
-- Leitor QR usando câmera do dispositivo.
-- Consulta local do item pelo UUID lido.
-- Interface responsiva preservando o layout visual da primeira entrega.
+- Supabase separado, exclusivamente para homologação.
+- Massa de dados e fotos fictícias.
+- Nenhuma chave ou dado de produção.
+- V1 permanece independente.
 
 ## Executar
 ```bash
@@ -24,13 +16,19 @@ npm test
 npm run build
 ```
 
-## Netlify
-- Branch de homologação: `test/v2-homologacao-dados-ficticios`
-- Build command: `npm run build`
-- Publish directory: `dist`
+## Variáveis do Supabase de laboratório
+Configurar somente na Netlify de homologação:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
-## Limites desta fase
-A câmera lê QR Codes reais, mas os dados consultados ainda são fictícios e ficam no frontend. Não há consulta dinâmica ao Supabase, sincronização entre dispositivos, Realtime, persistência ou autenticação. A integração com o banco de laboratório será uma etapa posterior.
+Sem essas variáveis, o frontend deve operar em modo demonstrativo local. Nunca informar aqui credenciais do Supabase da V1.
 
-## Plano de homologação
-Consulte `docs/PLANO_HOMOLOGACAO.md`.
+## Publicação
+- Build: `npm run build`
+- Diretório: `dist`
+- Branch: `feat/v2-foto-qr-ficha-dinamica`
+
+Ver `docs/PLANO_HOMOLOGACAO.md`.
+
+## Importante
+A fase visual/demonstrativa e os testes locais não equivalem a integração validada. A consulta persistente pelo QR, Storage de fotos, autenticação, RLS, movimentações transacionais e Realtime só serão considerados prontos após conexão e testes no novo Supabase V2.

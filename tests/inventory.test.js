@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyStockMovement, buildDemoQrPayload, findItemByQrPayload } from '../src/lib/inventory.js'
+import { applyStockMovement, buildDemoQrPayload, findItemByQrPayload, makeDemoItem } from '../src/lib/inventory.js'
 
 const items = [
   { code: 'TI-001', qrCodeId: 'uuid-falso-001', name: 'Notebook teste' },
@@ -35,4 +35,11 @@ test('movimentação rejeita zero, negativos, frações e tipo inválido', () =>
   assert.throws(() => applyStockMovement(10, 'SAIDA', -1))
   assert.throws(() => applyStockMovement(10, 'ENTRADA', 1.5))
   assert.throws(() => applyStockMovement(10, 'AJUSTE', 1))
+})
+
+test('cada novo cadastro fictício recebe UUID e QR Code independentes', () => {
+  const first = makeDemoItem({ code:'TI-NEW-1', name:'Item falso 1' })
+  const second = makeDemoItem({ code:'TI-NEW-2', name:'Item falso 2' })
+  assert.notEqual(first.id, second.id)
+  assert.notEqual(first.qrCodeId, second.qrCodeId)
 })
