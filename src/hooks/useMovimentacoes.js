@@ -1,5 +1,5 @@
 import { usePlanta } from '../context/PlantaContext'
-import { demoPlanta } from '../lib/plantas'
+import { demoPlanta, persistirDemoPlanta } from '../lib/plantas'
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { isDemo } from '../lib/constants'
@@ -130,6 +130,7 @@ export function useMovimentacoes({ equipamentoId = null, limit = 50 } = {}) {
         equipamento: equip,
       }
       demoPlanta(planta).movimentacoes.unshift(newMov)
+      persistirDemoPlanta(planta)
       setMovimentacoes(prev => [newMov, ...prev])
       return { error: null, data: newMov }
     }
