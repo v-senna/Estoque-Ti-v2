@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Camera } from 'lucide-react'
+import { EquipamentoQRCode } from '../components/equipamentos/EquipamentoQRCode'
+import { usePlanta } from '../context/PlantaContext'
+import { PLANTAS } from '../lib/plantas'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useEquipamentos } from '../hooks/useEquipamentos'
 import { CATEGORIAS } from '../lib/constants'
 
-const NOVO = {codigo:'',nome:'',descricao:'',categoria:'Outro',unidade_medida:'UN',ativo:true,estoque_atual:0,estoque_minimo:0}
+const NOVO = {codigo:'',nome:'',descricao:'',categoria:'Outro',unidade_medida:'UN',ativo:true,estoque_atual:0,estoque_minimo:0,foto_data_url:''}
 const UNIDADES = [
   {valor:'UN',label:'UN — Unidade'},
   {valor:'M',label:'M — Metro'},
@@ -16,6 +21,8 @@ const UNIDADES = [
 ]
 
 export default function CadastroEquipamento() {
+  const navigate = useNavigate()
+  const { planta } = usePlanta()
   const [params] = useSearchParams()
   const id = params.get('editar')
   const { equipamentos, loading, criarEquipamento, atualizarEquipamento } = useEquipamentos()
@@ -33,11 +40,21 @@ export default function CadastroEquipamento() {
         categoria:atual.categoria||'Outro',unidade_medida:atual.unidade_medida||'UN',
         ativo:atual.ativo!==false,estoque_atual:atual.estoque_atual??0,
         estoque_minimo:atual.estoque_minimo??0,
+        foto_data_url:atual.foto_data_url||atual.foto_url||'',
       })
     } else if(!id) setForm({...NOVO})
   },[id,atual?.id])
 
   function alterar(key,value) {setForm(v=>({...v,[key]:value}))}
+  function carregarFoto(file) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setErro('Selecione um arquivo de imagem.'); return }
+    if (file.size > 2 * 1024 * 1024) { setErro('A foto deve ter até 2 MB para os testes de homologação.'); return }
+    const reader = new FileReader()
+    reader.onload = () => alterar('foto_data_url', String(reader.result || ''))
+    reader.onerror = () => setErro('Não foi possível ler a foto selecionada.')
+    reader.readAsDataURL(file)
+  }
 
   async function salvar(e) {
     e.preventDefault()
@@ -51,9 +68,10 @@ export default function CadastroEquipamento() {
     try {
       const dados={...form,codigo:form.codigo.trim().toUpperCase(),nome:form.nome.trim(),
         descricao:form.descricao.trim(),unidade_medida:medida}
-      const {error}=id ? await atualizarEquipamento(id,dados) : await criarEquipamento(dados)
-      if(error) setErro(error.message || String(error))
+      const resultado = id ? await atualizarEquipamento(id,dados) : await criarEquipamento(dados)
+      if(resultado.error) setErro(resultado.error.message || String(resultado.error))
       else if(id) setSucesso('Equipamento atualizado com sucesso. A quantidade em estoque foi preservada.')
+      else if(resultado.data?.id) navigate('/cadastro?editar='+encodeURIComponent(resultado.data.id), { replace: true })
       else {setSucesso('Equipamento cadastrado com sucesso. ID gerado automaticamente.');setForm({...NOVO})}
     }catch(err){setErro(err.message||'Falha ao salvar o equipamento.')}
     finally{setSalvando(false)}
@@ -101,6 +119,13 @@ export default function CadastroEquipamento() {
         <small style={{color:'#64748b',fontWeight:400}}>Para somar ou retirar quantidades, utilize Movimentar ou Importar Planilha.</small>
       </label> : field('estoque_atual','Estoque inicial','number')}
       {field('estoque_minimo','Estoque mínimo','number')}
+      <label style={{display:'grid',gap:8,fontWeight:600,fontSize:13}}>
+        Foto do equipamento (opcional)
+        <input className="form-control" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>carregarFoto(e.target.files?.[0])}/>
+        <span style={{fontSize:11,color:'#64748b',fontWeight:400}}>Uma foto por cadastro. JPG, PNG ou WEBP, até 2 MB durante a homologação.</span>
+        {form.foto_data_url ? <img src={form.foto_data_url} alt="Prévia do equipamento" style={{width:'100%',maxHeight:220,objectFit:'contain',borderRadius:12,background:'#f8fafc',padding:8}}/> : <span style={{display:'flex',alignItems:'center',gap:8,color:'#94a3b8'}}><Camera size={18}/> Nenhuma foto selecionada</span>}
+        {form.foto_data_url&&<button type="button" className="btn btn-ghost" onClick={()=>alterar('foto_data_url','')}>Remover foto</button>}
+      </label>
       <label style={{display:'flex',gap:10,alignItems:'center',fontSize:13}}>
         <input type="checkbox" checked={form.ativo} onChange={e=>alterar('ativo',e.target.checked)}/>
         Equipamento ativo
@@ -110,6 +135,7 @@ export default function CadastroEquipamento() {
       </span>
       {erro&&<p role="alert" style={{color:'#b91c1c',margin:0}}>{erro}</p>}
       {sucesso&&<p role="status" style={{color:'#166534',margin:0}}>{sucesso}</p>}
+      {id&&atual?.qr_code_id&&<EquipamentoQRCode equipamento={atual} plantaNome={PLANTAS.find(p=>p.codigo===planta)?.nome||planta}/>}
       <button className="btn btn-primary" type="submit" disabled={salvando}>
         {salvando?'Salvando...':id?'Salvar alterações':'Cadastrar equipamento'}
       </button>
