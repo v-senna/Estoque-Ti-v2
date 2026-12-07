@@ -1,4 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react'
+import { buildQrUrl } from '../../lib/inventory'
 import { Printer } from 'lucide-react'
 
 function escapeHtml(value = '') {
@@ -9,7 +10,7 @@ function escapeHtml(value = '') {
 
 export function EquipamentoQRCode({ equipamento, plantaNome = '' }) {
   if (!equipamento?.qr_code_id) return null
-  const url = `${window.location.origin}/equipamento/${equipamento.qr_code_id}`
+  const url = buildQrUrl(window.location.origin, equipamento.qr_code_id)
 
   function imprimir() {
     const svg = document.getElementById(`qr-${equipamento.qr_code_id}`)?.outerHTML
