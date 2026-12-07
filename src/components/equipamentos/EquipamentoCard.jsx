@@ -29,7 +29,7 @@ export function EquipamentoCard({ equipamento, onClick }) {
           {}
         }
       >
-        <Icon size={20} />
+        {equipamento.foto_data_url || equipamento.foto_url ? <img src={equipamento.foto_data_url || equipamento.foto_url} alt={nome} style={{width:44,height:44,objectFit:'cover',borderRadius:10}}/> : <Icon size={20} />}
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
