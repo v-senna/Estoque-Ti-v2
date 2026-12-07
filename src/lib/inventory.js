@@ -1,10 +1,10 @@
-export function buildQrUrl(origin, qrCodeId) {
-  if (!origin || !qrCodeId || typeof qrCodeId !== 'string') throw new Error('Origem ou ID QR inválido')
-  const url = new URL(`/equipamento/${encodeURIComponent(qrCodeId)}`, origin)
+export function buildQrUrl(origin, equipmentId) {
+  if (!origin || !equipmentId || typeof equipmentId !== 'string') throw new Error('Origem ou ID do equipamento inválido')
+  const url = new URL(`/equipamento/${encodeURIComponent(equipmentId)}`, origin)
   return url.toString()
 }
 
-export function extractQrCodeId(payload) {
+export function extractEquipmentId(payload) {
   if (typeof payload !== 'string' || !payload.trim()) return null
   try {
     const url = new URL(payload, 'https://estoque-ti-v2.invalid')
@@ -16,9 +16,9 @@ export function extractQrCodeId(payload) {
 }
 
 export function findItemByQrPayload(items, payload) {
-  const id = extractQrCodeId(payload)
+  const id = extractEquipmentId(payload)
   if (!id) return null
-  return items.find(item => item.qr_code_id === id) ?? null
+  return items.find(item => item.id === id) ?? null
 }
 
 export function applyStockMovement(currentQuantity, type, amount) {
@@ -33,13 +33,16 @@ export function applyStockMovement(currentQuantity, type, amount) {
 }
 
 export function makeDemoItem(data) {
+  const id = crypto.randomUUID()
   return {
-    id: crypto.randomUUID(),
-    qr_code_id: crypto.randomUUID(),
+    id,
+    qr_code_id: id,
     foto_data_url: '',
     estoque_atual: 0,
     estoque_minimo: 0,
     ativo: true,
     ...data,
+    id,
+    qr_code_id: id,
   }
 }
