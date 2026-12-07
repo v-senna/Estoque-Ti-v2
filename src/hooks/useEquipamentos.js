@@ -71,16 +71,16 @@ export function useEquipamentos() {
           }
           map.set(row.codigo, { ...atual, estoque_atual: saldo })
         } else {
+          const id = novoUuid()
           map.set(row.codigo, {
             ...row,
             planta_id: planta,
             unidade_medida: row.unidade_medida || 'UN',
             ativo: true,
-            id: novoUuid(),
-            qr_code_id: undefined,
+            id,
+            qr_code_id: id,
             foto_data_url: '',
           })
-          map.get(row.codigo).qr_code_id = map.get(row.codigo).id
         }
       }
       demo.equipamentos = Array.from(map.values())
