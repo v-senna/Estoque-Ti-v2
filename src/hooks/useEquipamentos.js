@@ -76,10 +76,11 @@ export function useEquipamentos() {
             planta_id: planta,
             unidade_medida: row.unidade_medida || 'UN',
             ativo: true,
-            id: `${planta}-${novoUuid()}`,
-            qr_code_id: novoUuid(),
+            id: novoUuid(),
+            qr_code_id: undefined,
             foto_data_url: '',
           })
+          map.get(row.codigo).qr_code_id = map.get(row.codigo).id
         }
       }
       demo.equipamentos = Array.from(map.values())
@@ -100,11 +101,12 @@ export function useEquipamentos() {
     if (!planta) return { error: { message: 'Selecione uma planta.' } }
     if (isDemo()) {
       const demo = demoPlanta(planta)
+      const id = novoUuid()
       const novo = {
         ...equipamento,
-        id: `${planta}-${novoUuid()}`,
+        id,
         planta_id: planta,
-        qr_code_id: novoUuid(),
+        qr_code_id: id,
         unidade_medida: equipamento.unidade_medida || 'UN',
         foto_data_url: equipamento.foto_data_url || '',
         criado_em: new Date().toISOString(),
@@ -130,7 +132,7 @@ export function useEquipamentos() {
         ...atual,
         ...alteracoes,
         estoque_atual: atual.estoque_atual,
-        qr_code_id: atual.qr_code_id || novoUuid(),
+        qr_code_id: atual.id,
         foto_data_url: alteracoes.foto_data_url ?? atual.foto_data_url ?? '',
       }
       persistirDemoPlanta(planta)
