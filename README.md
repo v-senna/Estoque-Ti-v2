@@ -1,36 +1,29 @@
-# Estoque TI V2 — Homologação
+# Estoque TI V2 — Laboratório
 
-Ambiente independente para validar a próxima versão do sistema de gestão de equipamentos de TI.
+A V2 preserva a interface e a navegação da primeira versão do sistema Gestão de Equipamentos T.I. da Cerâmica Carmelo Fior. O desenvolvimento adiciona fotografia individual e QR Code permanente por cadastro.
+
+## Objetivo funcional
+- Manter o cabeçalho, seletor de planta, cartões, navegação inferior, telas de cadastro, movimentação e relatórios da V1.
+- Uma foto opcional por cadastro de equipamento.
+- Um QR Code único por registro de equipamento (não por unidade física).
+- Leitura pela câmera e abertura da ficha correspondente.
+- Consulta da quantidade atual no banco; o QR Code não armazena quantidade.
+- Ambiente de homologação isolado, com dados e fotos fictícios.
 
 ## Isolamento
-- Somente dados fictícios.
-- Sem conexão com Supabase nesta fase.
-- Sem autenticação real.
-- Não usar credenciais, dados ou banco da V1.
-- A publicação de homologação não é produção.
+- Supabase novo e exclusivo para homologação.
+- Netlify separado da produção.
+- Nunca utilizar as credenciais ou dados reais da V1 durante testes.
+- Não publicar esta branch como produção.
 
-## Funcionalidades demonstrativas
-- Dashboard, equipamentos, movimentações e relatórios.
-- QR Code único por cadastro, baseado em um UUID estável.
-- Leitor QR usando câmera do dispositivo.
-- Consulta local do item pelo UUID lido.
-- Interface responsiva preservando o layout visual da primeira entrega.
-
-## Executar
-```bash
-npm install
-npm run dev
-npm test
-npm run build
-```
-
-## Netlify
-- Branch de homologação: `test/v2-homologacao-dados-ficticios`
-- Build command: `npm run build`
+## Configuração local/Netlify
+- Build: `npm run build`
 - Publish directory: `dist`
+- Variáveis somente do Supabase V2: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 
-## Limites desta fase
-A câmera lê QR Codes reais, mas os dados consultados ainda são fictícios e ficam no frontend. Não há consulta dinâmica ao Supabase, sincronização entre dispositivos, Realtime, persistência ou autenticação. A integração com o banco de laboratório será uma etapa posterior.
-
-## Plano de homologação
-Consulte `docs/PLANO_HOMOLOGACAO.md`.
+## Etapas
+1. Preservar o frontend visual V1.
+2. Implementar foto única, UUID permanente e geração/ impressão do QR.
+3. Implementar scanner e ficha do equipamento.
+4. Conectar ao Supabase V2 e validar consulta dinâmica, Storage, movimentação, RLS e Realtime.
+5. Homologar com massa fictícia antes de qualquer decisão de produção.
